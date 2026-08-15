@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "BeOdianose",
+  "version": "1.0.0",
+  "description": "Humanise text and documents (.txt, .docx, .pdf) with a local AI-likelihood estimate. Enforces a strict, human, no em-dash writing style.",
+  "action": {
+    "default_title": "Open BeOdianose"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.groq.com/*",
+    "https://openrouter.ai/*",
+    "https://router.huggingface.co/*",
+    "https://api-inference.huggingface.co/*",
+    "https://generativelanguage.googleapis.com/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ]
+}

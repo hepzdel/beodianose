@@ -1,0 +1,10 @@
+{
+  "name": "beodianose",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BeOdianose Chrome extension: humanise text and documents with a local AI-likelihood estimate.",
+  "scripts": {
+    "test": "node test/run.mjs"
+  }
+}

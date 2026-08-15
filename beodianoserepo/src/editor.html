@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BeOdianose</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" width="30" height="30" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#4bd6a0"/>
+            <stop offset="1" stop-color="#3aa0ff"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="96" height="96" rx="22" fill="url(#bg)"/>
+        <text x="50" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="58" font-weight="800" fill="#09110d" dominant-baseline="middle">B</text>
+        <rect x="30" y="78" width="40" height="7" rx="3" fill="#ffffff" opacity="0.92"/>
+      </svg>
+      <div>
+        <h1>BeOdianose</h1>
+        <span class="tag">Humanise text and documents</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="modeBadge" class="badge">checking...</span>
+      <button id="openSettings" class="ghost">Settings</button>
+    </div>
+  </header>
+
+  <div id="notice" class="notice" hidden></div>
+
+  <main class="grid">
+    <!-- Input column -->
+    <section class="col">
+      <div class="col-head">
+        <h2>Input</h2>
+        <div class="col-meta"><span id="inWords">0 words</span></div>
+      </div>
+
+      <div id="drop" class="dropzone">
+        <input id="fileInput" type="file" accept=".txt,.md,.markdown,.csv,.rtf,.docx,.pdf" hidden>
+        <p><b>Drop a file</b> here, or <button id="browse" class="link">browse</button></p>
+        <p class="small">.txt, .md, .docx, .pdf. Text is read on your device.</p>
+        <p id="fileName" class="filename" hidden></p>
+      </div>
+
+      <textarea id="input" placeholder="Paste text here, or drop a file above. Humanising starts automatically."></textarea>
+
+      <div class="row">
+        <button id="humanize" class="primary">Humanise</button>
+        <button id="clearIn" class="ghost">Clear</button>
+        <div id="inScore" class="scorechip" title="Local AI-likelihood estimate of the input"></div>
+      </div>
+    </section>
+
+    <!-- Output column -->
+    <section class="col">
+      <div class="col-head">
+        <h2>Humanised output</h2>
+        <div class="col-meta"><span id="outWords">0 words</span></div>
+      </div>
+
+      <div id="progress" class="progress" hidden><div class="bar"><i id="barFill"></i></div><span id="progressText"></span></div>
+
+      <textarea id="output" placeholder="The humanised version appears here. You can edit it before downloading."></textarea>
+
+      <div id="audit" class="audit" hidden></div>
+
+      <div class="row wrap">
+        <div id="outScore" class="scorechip" title="Local AI-likelihood estimate of the output"></div>
+        <span class="spacer"></span>
+        <button id="copy" class="ghost">Copy</button>
+        <div class="dl">
+          <span class="small">Download:</span>
+          <button class="dlbtn" data-fmt="txt">.txt</button>
+          <button class="dlbtn" data-fmt="docx">.docx</button>
+          <button class="dlbtn" data-fmt="pdf">.pdf</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="panel">
+    <h3>Detection estimate <span class="small muted">(local heuristic, not a verdict)</span></h3>
+    <div id="detail" class="detail">
+      <p class="muted small">Add text to see how AI-like it reads, and how the humanised version compares.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span class="small muted">BeOdianose runs locally. Rewrites are sent only to the model provider you configure in Settings. No detector service is contacted.</span>
+  </footer>
+
+  <script type="module" src="editor.js"></script>
+</body>
+</html>
