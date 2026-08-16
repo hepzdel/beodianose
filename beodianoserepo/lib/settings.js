@@ -10,8 +10,10 @@ const DEFAULTS = {
   endpoint: "",       // custom provider only
   temperature: 0.9,
   british: true,
-  dashes: true,
-  autoRun: true,      // humanise automatically once text or a file arrives
+  dashes: true,             // strip em-dashes and double hyphens
+  hyphenRanges: false,      // convert bare hyphen number ranges to en-dashes
+  preserveStructure: true,  // keep headings, lists and short lines out of the rewrite
+  autoRun: true,            // humanise automatically once text or a file arrives
 };
 
 export async function loadSettings() {

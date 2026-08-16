@@ -46,6 +46,8 @@ async function init() {
   $("tempVal").textContent = s.temperature;
   $("british").checked = s.british;
   $("dashes").checked = s.dashes;
+  $("preserveStructure").checked = s.preserveStructure;
+  $("hyphenRanges").checked = s.hyphenRanges;
   $("autoRun").checked = s.autoRun;
 
   $("provider").addEventListener("change", (e) => {
@@ -65,6 +67,8 @@ async function init() {
       temperature: parseFloat($("temperature").value),
       british: $("british").checked,
       dashes: $("dashes").checked,
+      preserveStructure: $("preserveStructure").checked,
+      hyphenRanges: $("hyphenRanges").checked,
       autoRun: $("autoRun").checked,
     });
     const st = $("status");

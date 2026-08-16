@@ -18,22 +18,25 @@ function decodeXmlEntities(s) {
     .replace(/&amp;/g, "&");
 }
 
-// Flatten WordprocessingML into readable text: paragraphs become blank-line
-// separated blocks, tabs and breaks are honoured, all other tags dropped.
+// Flatten WordprocessingML into readable text, one paragraph per line, which
+// mirrors how Word stores paragraphs. A paragraph carrying list numbering
+// (<w:numPr>) is prefixed with a bullet so the list structure survives the round
+// trip and can be re-emitted as a real bullet on export.
 function docxXmlToText(xml) {
-  let t = xml;
-  t = t.replace(/<w:tab\b[^>]*\/?>/g, "\t");
-  t = t.replace(/<w:br\b[^>]*\/?>/g, "\n");
-  t = t.replace(/<w:cr\b[^>]*\/?>/g, "\n");
-  // Paragraph end -> double newline so paragraph structure survives.
-  t = t.replace(/<\/w:p>/g, "\n\n");
-  // Keep the text held in <w:t> nodes, then drop every remaining tag.
-  t = t.replace(/<w:t\b[^>]*>/g, "").replace(/<\/w:t>/g, "");
-  t = t.replace(/<[^>]+>/g, "");
-  t = decodeXmlEntities(t);
-  // Tidy: no more than two consecutive newlines, trim trailing spaces per line.
-  t = t.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-  return t;
+  const paragraphs = xml.match(/<w:p\b[\s\S]*?<\/w:p>|<w:p\b[^>]*\/>/g) || [];
+  const lines = [];
+  for (const p of paragraphs) {
+    const isList = /<w:numPr\b/.test(p);
+    let body = p
+      .replace(/<w:tab\b[^>]*\/?>/g, "\t")
+      .replace(/<w:br\b[^>]*\/?>/g, " ")
+      .replace(/<w:cr\b[^>]*\/?>/g, " ");
+    const parts = [...body.matchAll(/<w:t\b[^>]*>([\s\S]*?)<\/w:t>/g)].map((m) => m[1]);
+    let line = decodeXmlEntities(parts.join("")).replace(/[ \t]+$/g, "");
+    if (isList && line.trim()) line = "• " + line.trim();
+    lines.push(line);
+  }
+  return lines.join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 async function readDocx(file) {

@@ -50,7 +50,9 @@
     <section class="card">
       <h2>Style rules</h2>
       <label class="check"><input type="checkbox" id="british" checked> British spelling for technical and academic prose</label>
-      <label class="check"><input type="checkbox" id="dashes" checked> Enforce no em-dashes and numeric-range en-dashes</label>
+      <label class="check"><input type="checkbox" id="dashes" checked> Remove em-dashes and double hyphens (en-dashes are kept)</label>
+      <label class="check"><input type="checkbox" id="preserveStructure" checked> Preserve structure: keep headings, bullets and short lines out of the rewrite</label>
+      <label class="check"><input type="checkbox" id="hyphenRanges"> Convert bare number ranges to en-dashes (45-59 becomes 45&#8211;59)</label>
       <label class="check"><input type="checkbox" id="autoRun" checked> Humanise automatically when text or a file is added</label>
     </section>
 

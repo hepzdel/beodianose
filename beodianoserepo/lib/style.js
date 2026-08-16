@@ -130,37 +130,30 @@ export function toBritish(text) {
   });
 }
 
-// Replace em-dashes, horizontal bars and double hyphens with weight-appropriate
-// punctuation. A comma is the safe default for an aside in running prose.
-export function normaliseDashes(text) {
+// Remove the two banned marks (em-dash and double hyphen) with a
+// weight-appropriate replacement, a comma being the safe default for an aside.
+// En-dashes are deliberately LEFT ALONE: the house style permits them in numeric
+// ranges and in listed items, so stripping them mangles times, vote lines and
+// verse ranges. Converting bare hyphen ranges into en-dashes is opt-in only.
+export function normaliseDashes(text, opts = {}) {
   let t = text;
 
   // Non-breaking hyphen and figure dash normalised to ordinary characters first.
   t = t.replace(/‑/g, "-");
   t = t.replace(/‒/g, "–");
 
-  // Em-dash (U+2014) and horizontal bar (U+2015): treat as a break in prose.
-  // A spaced em-dash becomes a comma; an unspaced one (word—word) too.
+  // Em-dash (U+2014) and horizontal bar (U+2015) are banned: treat as an aside.
   t = t.replace(/\s*[—―]\s*/g, ", ");
 
-  // Double hyphen used as an em-dash substitute.
+  // Double hyphen used as an em-dash substitute is banned too.
   t = t.replace(/\s*--\s*/g, ", ");
 
-  // En-dash (U+2013): keep only when it sits between digits (a numeric range).
-  // Anywhere else in prose, fall back to a comma.
-  t = t.replace(/\s*–\s*/g, (m, offset, str) => {
-    const before = str[offset - 1];
-    const after = str[offset + m.length];
-    if (/\d/.test(before || "") && /\d/.test(after || "")) {
-      return "–";
-    }
-    return ", ";
-  });
-
-  // Convert bare hyphen numeric ranges to en-dashes (e.g. 45-59 -> 45–59),
-  // guarding against dates, ISBNs and negative numbers by requiring the range to
-  // stand free of any adjacent digit or hyphen.
-  t = t.replace(/(?<![\d\-–])(\d{1,4})\s*-\s*(\d{1,4})(?![\d\-–])/g, "$1–$2");
+  // Optional: convert bare hyphen numeric ranges to en-dashes (45-59 -> 45–59),
+  // guarding against dates, verse references (2:11-12), ISBNs and negatives by
+  // requiring the range to stand free of any adjacent digit, colon or hyphen.
+  if (opts.hyphenRanges) {
+    t = t.replace(/(?<![\d\-–:.])(\d{1,4})\s*-\s*(\d{1,4})(?![\d\-–:.])/g, "$1–$2");
+  }
 
   return t;
 }
@@ -190,21 +183,20 @@ export function cleanupSpacing(text) {
 
 // The full deterministic pass.
 export function applyStyleRules(text, options = {}) {
-  const opts = { british: true, dashes: true, ...options };
+  const opts = { british: true, dashes: true, hyphenRanges: false, ...options };
   let t = text;
-  if (opts.dashes) t = normaliseDashes(t);
+  if (opts.dashes) t = normaliseDashes(t, opts);
   if (opts.british) t = toBritish(t);
   t = cleanupSpacing(t);
   return t;
 }
 
 // Report any residual banned characters so the UI can flag a problem honestly
-// rather than claim success it cannot verify.
+// rather than claim success it cannot verify. Only em-dashes and double hyphens
+// are banned; en-dashes are permitted and therefore not flagged.
 export function auditStyle(text) {
   const issues = [];
   if (/[—―]/.test(text)) issues.push("em-dash present");
   if (/--/.test(text)) issues.push("double hyphen present");
-  // A word–word en-dash (not a numeric range) is out of place.
-  if (/[A-Za-z]\s*–\s*[A-Za-z]/.test(text)) issues.push("en-dash used outside a numeric range");
   return issues;
 }
